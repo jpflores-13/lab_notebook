@@ -1,0 +1,1128 @@
+---
+title: "Micro-C Protocol: Genome-wide, mESC"
+subtitle: "Protocol-establishment build · v0.2 · DRAFT, NOT YET EXECUTED"
+date: today
+---
+
+<button onclick="window.print()" style="float:right;margin-bottom:1rem">🖨 Print / Save as PDF</button>
+
+::: {.callout-warning}
+## Status: never run
+This document has never been executed; its first execution *is* the experiment that tests it. Steps marked **[ADAPTED]** are not transcribed from any source, and each carries its fallback. Fill in the record sheet on first execution and reissue as v0.3.
+:::
+
+::: {.callout-note}
+## Overview
+
+| | |
+|---|---|
+| **Sources** | MG lab Micro-C SOP (**MG**); Pico-C, protocols.io 343181, Maziak/Vaquerizas Lab (**PC**); Shan et al. 2026 (**SH**); in situ Hi-C v4 (**HiC**, reagent sourcing only) |
+| **Input** | 5 × 10⁶ mESC per aliquot |
+| **Prepare** | ≥ 6 aliquots: 1 titration, 2 library, 3 spare |
+| **Hands-on** | Titration day, then 4 bench days; 3 overnight incubations (titration, ligation, reverse crosslink) |
+| **Purpose** | Establish Micro-C on expendable, benchmarkable cells before any scarce material is spent |
+:::
+
+---
+
+## Read before you start
+
+### Errata found by the source document
+
+| # | Where | Problem | Resolution |
+|---|---|---|---|
+| **E1** | MG SOP, MNase titration | "Add 1.8 µL of EGTA 22 mM (Cf 4 mM)" gives **0.39 mM** in 100 µL. The same SOP lists its stock as **220 mM** elsewhere. | **Stock is 220 mM; "22 mM" is a typo.** 1.8 µL of 220 mM = 3.89 mM ✓. **Check your labelled tube.** |
+| **E2** | v0.1, parallel final PCRs | Four 50 µL PCRs need 40 µL index oligo; each 96-UDI well holds **10 µL total (i5 + i7)**, enough for one. | **Parallel PCRs removed.** Not needed at 5 × 10⁶. |
+| **E3** | v0.1, PCR chemistry | Mixed PC's primers (universal + index, KAPA HiFi, 60 °C) with MG's NEBNext adaptor and UDI pairs. **Incompatible.** | **Reverted to MG** (Ultra II Q5, UDI pairs, 65 °C). |
+| **E4** | v0.1, ConA at 5 × 10⁶ | PC uses 10 µL slurry for ~6 × 10⁴ nuclei; linear scaling is ~830 µL. **Capacity at this input unvalidated.** | **Moved to Appendix A**, to be piloted at 1 × 10⁵. |
+| **E5** | v0.1, Day 1 length | ~11 h day (PC's 5 h RT ligation). | **Overnight 16 °C** (MG timing) in PC's 250 µL. Day 1 is ~7 h. |
+
+### Additional points to resolve before running {#sec-prerun}
+
+Found while building this page. **Source volumes have not been changed**; each point is marked again at the step it affects. *Calc* = follows from the protocol's own numbers. *Product* = depends on a product specification; confirm on the insert.
+
+| # | Step | Problem | Suggested action | Basis |
+|---|---|---|---|---|
+| **P1** | Day 0, step 5 | The DSG recipe makes **15 mL**, but 1 mL per 10⁶ cells × 6 aliquots of 5 × 10⁶ needs **≥ 30 mL**. Following it literally under-crosslinks half the cells. | Use the scaled volumes on this page. | Calc |
+| **P2** | Ligation fallback | "Add ligase directly to the 61 µL reaction" only works if the **step 16 EDTA is not added**. 30 mM EDTA exceeds the ~10 mM Mg²⁺ in the buffer and would stop the ligase. | Decide on the fallback **before step 16**; skip step 16 and the step 17 spin and washes. | Calc |
+| **P3** | 100× protease inhibitor | cOmplete ULTRA **Mini** is one tablet per **10 mL**, so a tablet in 500 µL is ~**20×**, not 100×. MB1 would carry ~0.2×. | Confirm the tablet. If Mini, use 1 tablet per 10 mL MB1 (500 µL of this stock). | Product |
+| **P4** | Steps 25 and 27 | 5 × 10⁶ mESC carry ~**32.5 µg** DNA. DCC-25 binds up to **25 µg**, and two wells would hold up to ~16 µg each. | Split each sample over 2 columns; use more or wider wells. | Calc + Product |
+| **P5** | Scope | v0.2 says it changes **exactly two** things versus MG. The provenance table lists more: EGTA stop (step 7), 25 °C throughout labelling (steps 14–15), EDTA stop (step 16). | Treat as five changes when diagnosing a failure. | Calc |
+| **P6** | Step 23 | Stated finals for Proteinase K, SDS and RNase A were computed on 100 µL. In the actual **131.2 µL**: **1.91 mg/mL, 0.95%, 0.076 mg/mL**. NaCl (198 mM) is right. | Keep the volumes (all sources agree); corrected finals shown below. | Calc |
+| **P7** | Step 17 | Written text describes one MB3 wash but says "2 washes" and C2 requires two. | Do **two** full 500 µL washes after the first spin. | Calc |
+| **P8** | MB2, Mix A | Both use BSA **50 mg/mL**; the only listed product (B9000S) is **20 mg/mL**. | Source 50 mg/mL, or use 2.5× the volume and take the difference out of the water (MB2: out of Pre-MB2). | Product |
+| **P9** | Steps 42, 44, 48, 52 | **E7600S** is Dual Index Set 1 (separate i5 and i7 tubes), not the 96-UDI plate. UDI wells are **premixed**, so i5 + i7 is one addition. Adaptor and USER come with the oligo kit, not E7645. | Confirm which oligo kit is on the shelf and that it supplies adaptor + USER. | Product |
+| **P10** | MNase stock | Ladder is for the **300 U/µL** Worthington stock. NEB M0247S is sold in **gel units** (~10 gel U per Kunitz U), so units are not interchangeable. | Stay on one supplier; never reuse a titration across the two. | Product |
+| **P11** | Step 13 | dTTP and dGTP are used at **1 mM**; the materials list does not give the stock strength. | Check the tubes and dilute (commonly 100 mM → 1:100). | Product |
+| **P12** | Day 0, steps 12–14 | Cells are aliquoted to "5 × 10⁶ per tube" **before** the post-crosslink recount. | Count a sample **at step 12**, then aliquot on that count. | Calc |
+| **P13** | Troubleshooting, Gate 5 | "Too dilute" is listed as a cause of inter-molecular ligation. Dilution normally **reduces** it. | Look at lysed or leaky nuclei and over-digestion before shrinking the 250 µL. | Reasoning |
+| **P14** | Titration tubes 4–5 | Pipetting 0.6 µL is error-prone and the added volume differs up to ~12× between tubes. | Consider an intermediate dilution so each tube gets a similar volume. | Reasoning |
+| **P15** | Low ladders | The ≤ 8 × 10⁵ ladder ends at **0.05 U**, the < 2 × 10⁶ ladder at **0.01 U**: fewer cells, higher floor. Possible transposition. Neither has a dilution scheme below 1 U/µL. | Check against the MG SOP. | Calc |
+| **P16** | Mix A | 10× T4 ligase buffer already contains ATP (10 mM), so total ATP is ~**6 mM**, not 5 mM. | No change; relevant if comparing with PC. | Product |
+| **P17** | Stocks | Two MgCl₂ stocks (**1 M** in Pre-MB, **2 M** in MB3) and two EGTA stocks (**220 mM**, **0.5 M**) are in use. | Label clearly. | Calc |
+
+### What this build changes, and why
+
+| # | Change | From | Rationale |
+|---|---|---|---|
+| **C1** | End repair staged in three additions rather than one pot | PC | MNase leaves 5′-OH / 3′-phosphate ends. T4 PNK acts alone first; Klenow then acts as a pure 3′→5′ exonuclease with no dNTPs; only then are biotin-dNTPs added for fill-in. In one pot, Klenow's exonuclease and polymerase activities compete from t = 0. |
+| **C2** | Ligation as a separate 250 µL reaction after two MB3 washes | PC | Removes free biotin-dNTPs before ligation; dilutes ~4× relative to MG's 60 µL. |
+
+**Deliberately unchanged:** DSG → formaldehyde crosslinking; MNase ladder; gel size selection at 200–400 bp; MyOne T1 beads; NEBNext Ultra II on beads; Ultra II Q5 index PCR; AMPure cleanups.
+
+::: {.callout-note collapse="true"}
+## Why not EGS? Why keep MyOne T1?
+**EGS.** Both low-input protocols (PC, SH) use formaldehyde → EGS. No head-to-head comparison exists, and changing fixation would invalidate the MNase titration. Not in v0.2.
+
+**T1.** PC moved from C1 to T1 because Goel et al. 2023 found T1 outperformed C1 by 1.5–3 fold. SH uses C1. MG already uses T1: keep it.
+:::
+
+---
+
+## Configure experiment
+
+```{ojs}
+//| echo: false
+viewof n_samples  = Inputs.number({label: "Library samples", value: 2, min: 1, max: 24, step: 1})
+viewof n_pool     = Inputs.number({label: "5 × 10⁶ aliquots pooled per library sample (N)", value: 1, min: 1, max: 4, step: 1})
+viewof n_titr     = Inputs.number({label: "Titration aliquots", value: 1, min: 0, max: 6, step: 1})
+viewof n_spare    = Inputs.number({label: "Spare aliquots", value: 3, min: 0, max: 20, step: 1})
+viewof recovery   = Inputs.number({label: "Expected crosslinking recovery (%), 100 until measured", value: 100, min: 10, max: 100, step: 5})
+viewof excess_pct = Inputs.number({label: "Master-mix excess (%)", value: 10, min: 0, max: 30, step: 5})
+viewof egta_stock = Inputs.select([220, 22, 500], {label: "EGTA stock for titration stop and Mix A (mM): CHECK TUBE (E1)", value: 220})
+```
+
+```{ojs}
+//| echo: false
+viewof ladder_name = Inputs.select(["Standard (5 × 10⁶ pellet)", "Low input (< 2 × 10⁶)", "Very low input (≤ 8 × 10⁵)"], {label: "MNase titration ladder"})
+```
+
+```{ojs}
+//| echo: false
+viewof mnase_u = Inputs.select([null, ...ladder], {label: "Gate 1: chosen MNase (U per 100 µL)", format: d => d === null ? "not yet titrated" : `${d} U`})
+viewof lig_mode  = Inputs.radio(["Overnight 16 °C (default)", "PC same-day, 5 h RT"], {label: "Ligation", value: "Overnight 16 °C (default)"})
+viewof bead_vol  = Inputs.range([40, 50], {label: "MyOne T1 beads per 5 × 10⁶ sample (µL)", value: 50, step: 1})
+```
+
+```{ojs}
+//| echo: false
+fmt = (x, d = 1) => Number.isFinite(x) ? x.toFixed(d) : "—"
+ex  = n_samples * (1 + excess_pct / 100)
+ex5 = n_samples * 1.05
+
+// Print-safe table: Inputs.table scrolls, which clips rows on a bench printout.
+tbl = (rows) => {
+  const cols = Object.keys(rows[0]);
+  const el = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
+  const t = document.createElement("table");
+  t.className = "table table-sm table-striped";
+  const head = t.createTHead().insertRow();
+  cols.forEach(c => head.append(el("th", c)));
+  const body = t.createTBody();
+  rows.forEach(r => {
+    const tr = body.insertRow();
+    cols.forEach(c => {
+      const td = el("td", r[c] ?? "");
+      if (String(r.Component ?? "").startsWith("Total")) td.style.fontWeight = "bold";
+      tr.append(td);
+    });
+  });
+  return t;
+}
+
+// [name, stock, µL per sample, final] -> table with a computed Total row.
+mix = (items, factor, totalLabel = "Total (µL)", d = 2) => {
+  const row = ([c, s, v, f]) => ({Component: c, Stock: s, "Per sample (µL)": fmt(v, d), [totalLabel]: fmt(v * factor, d), Final: f});
+  const sum = items.reduce((a, i) => a + i[2], 0);
+  return tbl([...items.map(row), row(["Total", "", sum, ""])]);
+}
+
+ladder = ({
+  "Standard (5 × 10⁶ pellet)":  [2, 4, 7, 12, 20],
+  "Low input (< 2 × 10⁶)":      [2, 1, 0.5, 0.1, 0.01],
+  "Very low input (≤ 8 × 10⁵)": [2, 1, 0.5, 0.1, 0.05]
+})[ladder_name]
+
+n_aliquots = n_samples * n_pool + n_titr + n_spare
+cells_post = n_aliquots * 5
+cells_in   = cells_post / (recovery / 100)
+cells_lib  = n_pool * 5
+```
+
+```{ojs}
+//| echo: false
+md`**${n_aliquots} aliquots** (${n_samples * n_pool} library + ${n_titr} titration + ${n_spare} spare) = **${fmt(cells_post, 0)} × 10⁶ cells after crosslinking** → start from **${fmt(cells_in, 1)} × 10⁶** at ${recovery}% recovery.
+
+**${n_samples} library sample(s)** of ${cells_lib} × 10⁶ cells · MNase: **${mnase_u === null ? "not yet titrated" : `${mnase_u} U/100 µL → ${fmt(mnase_u * n_pool * 5, 2)} U per library sample`}** · ${lig_mode}
+${n_aliquots < 6 ? "\n\n⚠️ **Fewer than the 6 aliquots the protocol asks for.**" : ""}${n_pool > 1 ? "\n\n⚠️ **N > 1:** only MNase units scale with N in the source. End-repair, ligation and cleanup volumes are unvalidated for pooled input." : ""}${egta_stock === 22 ? "\n\n⚠️ **22 mM EGTA selected.** The 220 mM stock is strongly preferred: at 22 mM the stop needs about 18 µL and dilutes every tube." : ""}`
+```
+
+::: {.callout-note collapse="true"}
+## Math audit: how every volume is calculated
+
+**Standard mixes** (default 10% excess): $V_{total} = V_{per\ sample} \times N_{samples} \times (1 + excess)$
+
+**Nucleotide mix (biotin-dNTPs):** 5% excess only, $V_{total} = V_{per\ sample} \times N_{samples} \times 1.05$. This is the notebook's biotin convention; the source specifies 1.1× for Mix A only.
+
+**DSG:** $V_{3\ mM} = 1\ mL \times cells/10^6$, made with excess; $V_{300\ mM} = V_{3\ mM}/100$; one 50 mg vial (500 µL) covers 50 mL.
+
+**Formaldehyde, 16% → 1%:** $V_{FA} = V/15$. **Quench, 2 M → 0.375 M:** $V_{Tris} = (V + V_{FA}) \times 0.375/(2 - 0.375)$.
+
+**MNase in library:** $U = U_{titrated} \times N_{pool} \times 5$ (titration used 100 µL of a 500 µL suspension).
+
+**EGTA:** source volumes (1.8 µL; 0.68 µL) are for 220 mM and are rescaled by $220/stock$; Mix A water absorbs the difference so the total stays at 49 µL.
+
+**Main PCR cycles:** $c_{main} = \lceil \log_2 ( m_{target} \times 2^{c_{test}} / (m_{test} \times V_{total}) ) \rceil$
+:::
+
+---
+
+## Materials
+
+Catalogue numbers are given **only where a source supplies one**. Entries marked *(not specified)* must be confirmed against the shelf.
+
+::: {.callout-note collapse="true"}
+## Enzymes
+
+| Reagent | Supplier / cat. no. | Source | Used in |
+|---|---|---|---|
+| Micrococcal nuclease (MNase), 300 U/µL working stock | Worthington **LS004798** | PC | Titration, Day 1 |
+| | *alt.* NEB **M0247S** (⚠️ P10) | SH | |
+| T4 Polynucleotide Kinase, 10 U/µL | NEB **M0201** | PC, HiC | Mix A |
+| DNA Pol I Large (Klenow) Fragment, 5 U/µL | NEB **M0210L** | PC, HiC | End repair |
+| T4 DNA Ligase, 2,000 U/µL (high conc.) | NEB **M0202M** | MG, HiC | Ligation |
+| Exonuclease III, 100 U/µL | NEB **M0206L** | SH | Day 2 |
+| Proteinase K, 20 mg/mL | NEB **P8107S** | HiC | Titration, Day 2 |
+| RNase A, 10 mg/mL | *(not specified)* | — | Titration, Day 2 |
+| NEBNext Ultra II DNA Library Prep Kit | NEB **E7645** | PC | Day 3 |
+| NEBNext Multiplex Oligos, 96 UDI Primer Pairs Set 1 | NEB *(96-UDI; MG also cites Dual Index Set 1,* **E7600S***)* (⚠️ P9) | MG | Days 3–4 |
+:::
+
+::: {.callout-note collapse="true"}
+## Nucleotides and buffer stocks
+
+| Reagent | Supplier / cat. no. | Source |
+|---|---|---|
+| Biotin-14-dATP, 1 mM | Jena Bioscience **NU-835-BIO14** | PC |
+| Biotin-11-dCTP, 1 mM | Jena Bioscience **NU-809-BIOX** | PC |
+| dTTP, dGTP (⚠️ P11) | Fisher **18-253-018** / **18-253-011** | HiC |
+| ATP, 10 mM working | Thermo **R0441** (100 mM) | PC |
+| T4 DNA Ligase Reaction Buffer, 10× | NEB **B0202S** | PC |
+| NEBuffer 1, 10× | *(not specified)* | — |
+| BSA, 20 mg/mL / 50 mg/mL (⚠️ P8) | NEB **B9000S** (100×) | HiC |
+| 0.5 M EGTA | Thermo **15425795** | PC |
+| 0.5 M EDTA pH 8.0 | Panreac AppliChem **A4892,0500** | PC |
+| cOmplete ULTRA Mini EDTA-free (⚠️ P3) | Roche **5892791001** | PC |
+| 10% NP-40 substitute | Abcam **ab142227** | PC |
+| 2 M MgCl₂ | Fisher **50-997-920** | PC |
+:::
+
+::: {.callout-note collapse="true"}
+## Crosslinking
+
+| Reagent | Supplier / cat. no. | Source |
+|---|---|---|
+| Disuccinimidyl glutarate (DSG) | Thermo **A35392** | Dovetail-derived SOP |
+| DMSO, anhydrous | Fisher **BP231-100** | Dovetail-derived SOP |
+| Formaldehyde 16%, methanol-free ampules | Fisher **28908** | HiC |
+| 2 M Tris-HCl pH 7.5 | *(not specified)* | — |
+| 1× PBS without Ca²⁺/Mg²⁺ | Sigma **PBS2541** | HiC |
+| Accutase | *(not specified)* | — |
+:::
+
+::: {.callout-note collapse="true"}
+## Capture, cleanup, QC
+
+| Reagent | Supplier / cat. no. | Source |
+|---|---|---|
+| Dynabeads MyOne Streptavidin **T1** | Invitrogen **65601** (also Life Tech **65602**) | PC, HiC |
+| AMPure XP beads | Beckman Coulter **A63882** (also **A63881**) | PC, HiC |
+| Zymo DNA Clean & Concentrator-25 (⚠️ P4) | Zymo *(cat. no. not specified; DCC-5 is D4013)* | MG |
+| Gel purification kit | *(not specified)* | MG |
+| Qubit dsDNA HS Assay Kit | Life Tech **Q32854** | HiC |
+| TapeStation High Sensitivity D1000 | Agilent *(not specified)* | MG |
+| SYBR Safe / Safe DNA Gel Stain | *(not specified)* | MG |
+| Quick-Load 1 kb Plus DNA Ladder | NEB *(not specified)* | MG |
+| Ethanol, 200 proof | Fisher **07-678-003** | HiC |
+:::
+
+::: {.callout-note collapse="true"}
+## Consumables and equipment
+
+- Eppendorf **Protein LoBind** 1.5 mL PCR-clean, **E0030108116** (PC): all steps through DNA extraction
+- Eppendorf **DNA LoBind**, **0030108051** (PC): all steps after DNA extraction
+- Thermomixer with interval mixing, 1.5 mL block
+- Refrigerated microcentrifuge (4 °C), tube rotator/wheel, chemical fume hood
+- Horizontal gel rig (15-well comb), gel imager, scalpel or razor blades
+- Qubit fluorometer; TapeStation or Bioanalyzer
+- Liquid nitrogen dewar
+:::
+
+---
+
+## Buffer recipes
+
+Prepare **in advance** unless marked fresh. All are in the MG SOP except MB3.
+
+**Pre-MB1 (500 mL; filter 0.22 µm; 4 °C)**
+
+| Component | Amount | Final |
+|---|---|---|
+| 2 M Tris-HCl pH 7.5 | 2.5 mL | 10 mM |
+| 5 M NaCl | 5 mL | 50 mM |
+| **1 M** MgCl₂ | 2.5 mL | 5 mM |
+| 2.5 M CaCl₂ | 200 µL | 1 mM |
+| dH₂O | 489.8 mL | — |
+
+**Pre-MB2 (500 mL; filter; 4 °C)**
+
+| Component | Amount | Final |
+|---|---|---|
+| 2 M Tris-HCl pH 7.5 | 2.5 mL | 10 mM |
+| 5 M NaCl | 5 mL | 50 mM |
+| **1 M** MgCl₂ | 5 mL | 10 mM |
+| dH₂O | 487.5 mL | — |
+
+**MB3: NEW (PC) (10 mL; 4 °C)**
+
+| Component | Amount | Final |
+|---|---|---|
+| 2 M Tris-HCl pH 7.5 | 250 µL | 50 mM |
+| **2 M** MgCl₂ | 50 µL | 10 mM |
+| dH₂O | 9.7 mL | — |
+
+**2× BW (500 mL; filter; RT)**
+
+| Component | Amount | Final |
+|---|---|---|
+| 2 M Tris-HCl pH 7.5 | 2.5 mL | 10 mM |
+| 5 M NaCl | 200 mL | 2 M |
+| 0.5 M EDTA | 1 mL | 1 mM |
+| dH₂O | 296.5 mL | — |
+
+**TBW (250 mL; filter; RT)**
+
+| Component | Amount | Final |
+|---|---|---|
+| 2× BW | 125 mL | 1× |
+| Tween 20 | 250 µL | 0.1% |
+| dH₂O | 124.75 mL | — |
+
+**100× protease inhibitor:** 1 cOmplete ULTRA Mini EDTA-free tablet in 500 µL Pre-MB1. −20 °C. *(⚠️ P3: likely ~20×; confirm the tablet)*
+
+**TE:** 10 mM Tris-HCl pH 8.0, 1 mM EDTA.
+
+**80% ethanol, FRESH each day of use:** 8 mL absolute ethanol + 2 mL PCR-grade water.
+
+### Fresh buffers, scaled
+
+```{ojs}
+//| echo: false
+viewof mb1_day = Inputs.radio(["Library day", "Titration day"], {label: "MB1 / MB2 for", value: "Library day"})
+```
+
+```{ojs}
+//| echo: false
+// MB1: 3 × 500 µL per tube on both days. MB2: one 250 µL wash, library day only.
+mb1_tubes = mb1_day === "Library day" ? n_samples * n_pool : n_titr
+mb1_mL    = 1.5 * mb1_tubes * (1 + excess_pct / 100)
+mb2_mL    = mb1_day === "Library day" ? 0.25 * n_samples * (1 + excess_pct / 100) : 0
+
+tbl([
+  {Component: "Pre-MB1",                "Per 10 mL": "9.65 mL", "For this day": `${fmt(mb1_mL * 0.965, 2)} mL`,  Final: "—"},
+  {Component: "100× protease inhibitor", "Per 10 mL": "100 µL",  "For this day": `${fmt(mb1_mL * 10, 1)} µL`,     Final: "1× (⚠️ P3)"},
+  {Component: "10% NP-40",              "Per 10 mL": "200 µL",  "For this day": `${fmt(mb1_mL * 20, 1)} µL`,     Final: "0.2%"},
+  {Component: "20 mg/mL BSA",           "Per 10 mL": "50 µL",   "For this day": `${fmt(mb1_mL * 5, 1)} µL`,      Final: "100 µg/mL"},
+  {Component: "Total MB1 (on ice)",     "Per 10 mL": "10 mL",   "For this day": `${fmt(mb1_mL, 2)} mL`,          Final: ""}
+])
+```
+
+```{ojs}
+//| echo: false
+mb2_mL > 0 ? tbl([
+  {Component: "Pre-MB2",            "Per 10 mL": "9.98 mL", "For this day": `${fmt(mb2_mL * 0.998, 3)} mL`, Final: "—"},
+  {Component: "50 mg/mL BSA (⚠️ P8)", "Per 10 mL": "20 µL",   "For this day": `${fmt(mb2_mL * 2, 2)} µL`,    Final: "100 µg/mL"},
+  {Component: "Total MB2 (on ice)", "Per 10 mL": "10 mL",   "For this day": `${fmt(mb2_mL, 3)} mL`,         Final: ""}
+]) : md`*MB2 is not used on the titration day.*`
+```
+
+::: {.callout-warning}
+## DSG
+Toxic, water-insoluble and moisture-sensitive. Make it **immediately before use, in the fume hood. Never store in solution.**
+:::
+
+::: {.callout-warning}
+## E1 check
+Confirm the concentration printed on the EGTA stock. The titration arithmetic only works for **220 mM**, not the "22 mM" in the MG SOP text.
+:::
+
+---
+
+## Timeline
+
+| Day | Activity | Hands-on | Ends with |
+|---|---|---|---|
+| **−1** | Plate cells | 0.5 h | — |
+| **0** | Crosslink, aliquot, snap-freeze | 3 h | ⏸ **PAUSE: −80 °C, long term** |
+| **T** | MNase titration (own day, before any library) | 4 h + overnight | ⏸ **PAUSE: −80 °C** |
+| **1** | Thaw → nuclei → digest → staged end repair → ligation set-up | ~7 h | 🌙 Ligation, overnight 16 °C |
+| **2** | Exonuclease III → reverse crosslinking set-up | 0.5 h | 🌙 Reverse crosslink, overnight 65 °C |
+| **3** | Purify → gel size-select → pulldown → library prep → test PCR | ~8 h | ⏸ **PAUSE: adaptor-ligated beads, 4 °C** |
+| **4** | Index PCR → cleanups → QC | 3 h | Final library |
+
+---
+
+## Day −1: Plate cells
+
+Expand mESC so that on collection day you have one 15 cm plate or two 10 cm plates per condition (MG). Check the expected count against the total in **Configure experiment**.
+
+---
+
+## Day 0: Crosslinking
+
+*MG, unchanged.*
+
+::: {.callout-important}
+## Before you begin
+- [ ] Fume hood free, nutator/rotator inside it, at RT
+- [ ] Both centrifuges (conical + microfuge) cooling to 4 °C
+- [ ] PBS on ice; 2 M Tris-HCl pH 7.5 at RT
+- [ ] Open 16% formaldehyde into a conical tube (hood); check the volume needed below
+- [ ] **Do not** make the DSG solution yet
+- [ ] Liquid nitrogen dewar filled
+:::
+
+1. Wash cells twice with PBS. Add 3 mL Accutase, 5 min at 37 °C.
+2. Add medium to detach, collect into a tube. Spin **300 × g, 5 min**; discard supernatant.
+3. Resuspend in PBS and **count**. Record: ______ × 10⁶ cells.
+4. Spin again. Keep the pellet on ice, leaving a small volume of PBS to resuspend in.
+5. **In the hood:** make 300 mM DSG (50 mg / 500 µL DMSO), then 3 mM working, using the volumes below. *(⚠️ P1: the source's 150 µL → 14.85 mL covers only 15 × 10⁶ cells)*
+
+```{ojs}
+//| echo: false
+viewof cells_counted = Inputs.number({label: "Cells counted at step 3 (×10⁶)", value: cells_in, min: 1, step: 0.5})
+```
+
+```{ojs}
+//| echo: false
+dsg_use  = cells_counted
+dsg_make = cells_counted * (1 + excess_pct / 100)
+fa_mL    = dsg_use / 15
+tris_mL  = (dsg_use + fa_mL) * 0.375 / (2 - 0.375)
+xl_total = dsg_use + fa_mL + tris_mL
+
+tbl([
+  {Solution: "300 mM DSG stock",   Amount: `${fmt(dsg_make * 10, 0)} µL into working`, Detail: `${Math.ceil(dsg_make / 50)} × 50 mg DSG, each in 500 µL anhydrous DMSO`},
+  {Solution: "PBS for 3 mM DSG",   Amount: `${fmt(dsg_make * 0.99, 2)} mL`,            Detail: `makes ${fmt(dsg_make, 1)} mL of 3 mM DSG (includes ${excess_pct}% excess)`},
+  {Solution: "3 mM DSG to add (step 6)",         Amount: `${fmt(dsg_use, 1)} mL`, Detail: "1 mL per 10⁶ cells"},
+  {Solution: "16% formaldehyde (step 8)",        Amount: `${fmt(fa_mL, 2)} mL`,   Detail: "1% final"},
+  {Solution: "2 M Tris-HCl pH 7.5 (step 9)",     Amount: `${fmt(tris_mL, 2)} mL`, Detail: "0.375 M final"},
+  {Solution: "Tube volume after quench",         Amount: `${fmt(xl_total, 1)} mL`, Detail: xl_total > 45 ? `⚠️ split over ${Math.ceil(xl_total / 45)} × 50 mL tubes; divide additions equally` : "fits one 50 mL tube"},
+  {Solution: "Ice-cold PBS wash (step 11)",      Amount: `${fmt(cells_counted, 1)} mL`, Detail: "1 mL per 10⁶ cells"}
+])
+```
+
+6. Add 3 mM DSG at **1 mL per 10⁶ cells**. Invert 3–5×. **Rotate 35 min, RT, 10 rpm.**
+7. *During the incubation:* confirm both centrifuges are at 4 °C.
+8. Add 16% formaldehyde to **1% final**. Invert 3–5×. **Rotate 10 min, RT, 10 rpm.**
+9. Quench: 2 M Tris-HCl pH 7.5 to **0.375 M final**. Invert. **Rotate 10 min, RT.**
+10. Spin **1,000 × g, 5 min, 4 °C**. Discard supernatant.
+11. Resuspend in 1 mL ice-cold PBS per 10⁶ cells. Spin **1,000 × g, 5 min, 4 °C**.
+12. Resuspend in cold PBS and aliquot to **5 × 10⁶ cells per tube** (e.g. 5 mL → 5 × 1 mL). *(⚠️ P12: count a sample here first)*
+13. Spin **1,000 × g, 5 min, 4 °C**; remove supernatant.
+14. **Re-count a spare aliquot** and record post-crosslinking recovery: ______ %.
+
+::: {.callout-warning}
+## Critical: post-crosslink count
+This is the only number that tells you how many cells actually entered the protocol. Crosslinking losses are real and are the usual explanation for an unexpectedly over-digested profile.
+:::
+
+15. Snap-freeze in liquid nitrogen.
+
+::: {.callout-note}
+## ⏸ Pause point
+Crosslinked pellets are stable long term at **−80 °C**.
+:::
+
+---
+
+## Day T: MNase titration
+
+*Own day: do not combine with a library. Step numbers restart here.*
+
+::: {.callout-important}
+## Before you begin
+- [ ] MB1 **fresh**, on ice
+- [ ] Microcentrifuge to 4 °C; thermomixer to 37 °C
+- [ ] **Thaw on ice:** MNase, one cell pellet
+- [ ] **At RT:** 10 mM Tris-HCl pH 7.5 (MNase dilutions), TE, 10% SDS, 5 M NaCl
+- [ ] **Confirm EGTA stock concentration (E1)**
+- [ ] Cast 1% agarose / 1× TAE, 1:10,000 Safe DNA Gel Stain (120 mL fills a medium rig)
+:::
+
+1. Resuspend one thawed pellet in **500 µL MB1**. Incubate **20 min on ice**.
+2. Spin **1,750 × g, 5 min, 4 °C**; remove supernatant.
+3. Resuspend in **500 µL MB1**; repeat the spin; remove supernatant.
+4. Prepare MNase in 10 mM Tris-HCl pH 7.5: **20 U/µL** (1:15 from 300 U/µL) and **1 U/µL** (1:20 from 20 U/µL).
+5. Resuspend the pellet in **500 µL MB1**; split into **5 × 100 µL** on ice.
+6. Add MNase:
+
+```{ojs}
+//| echo: false
+tbl(ladder.map((u, i) => ({
+  Tube: i + 1,
+  MNase: `${u} U`,
+  Volume: u >= 12 ? `${fmt(u / 20, 1)} µL of 20 U/µL` : u >= 1 ? `${fmt(u, 0)} µL of 1 U/µL` : `${u} µL of 1 U/µL`,
+  Note: u < 1 ? "⚠️ dilute further before pipetting (scheme not in source, P15)" : u >= 12 && u / 20 < 1 ? "⚠️ sub-µL (P14)" : ""
+})))
+```
+
+7. Brief vortex; keep on ice. Incubate **37 °C, 20 min, 1,000 rpm**.
+8. Return to ice. Add EGTA. Brief vortex.
+
+```{ojs}
+//| echo: false
+md`> **${fmt(1.8 * 220 / egta_stock, 2)} µL of ${egta_stock} mM EGTA** per 100 µL aliquot (${fmt(1.8 * 220 / (100 + 1.8 * 220 / egta_stock), 2)} mM final). Source: 1.8 µL of 220 mM, ≈ 3.9 mM. ⚠️ **E1**`
+```
+
+9. Incubate **10 min at 65 °C, 1,000 rpm**.
+10. Spin **1,750 × g, 5 min, 4 °C**; remove supernatant.
+11. Resuspend at RT in **150 µL reverse-crosslinking mix**:
+
+```{ojs}
+//| echo: false
+titr_tubes = 5 * n_titr * (1 + excess_pct / 100)
+mix([
+  ["TE",           "1×",       120, "0.8×"],
+  ["Proteinase K", "20 mg/mL", 7.5, "1 mg/mL"],
+  ["SDS",          "10%",      15,  "1%"],
+  ["RNase A",      "10 mg/mL", 1.5, "0.1 mg/mL"],
+  ["NaCl",         "5 M",      6,   "200 mM"]
+], titr_tubes, `For ${5 * n_titr} tubes + ${excess_pct}% (µL)`, 1)
+```
+
+12. 🌙 Incubate **overnight, 65 °C, 1,000 rpm**.
+13. Purify on Zymo DNA Clean & Concentrator-25, **5 volumes** (750 µL) binding buffer; elute in **25 µL** water. *The 900 µL total may exceed one column load; load in two passes.*
+14. Load with 1× loading dye; run at **135–150 V** until mono/di/tri are resolved. Image.
+
+::: {.callout-tip collapse="true"}
+## MG tip: samples floating out of wells
+Add one extra empty spin (1 min, 16,000 × g) after the second wash to clear residual ethanol.
+:::
+
+::: {.callout-important}
+## 🚦 GATE 1: digestion profile
+- [ ] Strong mononucleosome (~150 bp)
+- [ ] Clearly visible but weaker dinucleosome (~300 bp)
+- [ ] Faint trinucleosome (~450 bp)
+- [ ] **Nothing above the trinucleosome**
+
+**Choose the lowest MNase amount meeting this.** When bands are poorly resolved, choose the **more conservative (lower)** amount: residual trinucleosomes are removed by size selection, over-digestion is not recoverable.
+
+Chosen MNase: ______ U per 100 µL aliquot. Enter it in **Configure experiment**.
+:::
+
+::: {.callout-note}
+## ⏸ Pause point
+Remaining pellets stay at −80 °C.
+:::
+
+---
+
+## Day 1: Digestion → end repair → ligation set-up
+
+::: {.callout-important}
+## Before you begin (~7 h; two 2 h incubations back to back)
+- [ ] **MB1 and MB2 fresh**, on ice; MB3 on ice
+- [ ] Microcentrifuge to 4 °C; thermomixer to **37 °C** (then 25 °C, then 16 °C)
+- [ ] **Thaw on ice:** MNase, T4 PNK, Klenow (5 U/µL), T4 DNA Ligase (2,000 U/µL)
+- [ ] **Thaw at RT, then ice:** 10× T4 DNA Ligase Buffer, 10 mM ATP, biotin-dATP, biotin-dCTP, dTTP, dGTP
+- [ ] **At RT:** 20 mg/mL BSA, 220 mM EGTA, 0.5 M EGTA, 0.5 M EDTA
+- [ ] Protein LoBind tubes labelled
+- [ ] Read the staged end repair before starting; the additions are timed
+- [ ] **Decide now whether the ligation fallback will be used (P2)**
+:::
+
+### Nuclei
+
+1. Thaw pellets on ice. Resuspend each in **500 µL MB1**; **20 min on ice**.
+2. Spin **1,750 × g, 5 min, 4 °C**; remove supernatant.
+3. Resuspend in **500 µL MB1**; repeat the spin; remove supernatant.
+4. Resuspend in **500 µL MB1**. Place on ice.
+
+::: {.callout-note collapse="true"}
+## MG note: small aliquots
+If an aliquot holds < 5 × 10⁵ cells, pool two: resuspend each in 250 µL MB1 and combine.
+:::
+
+### MNase digestion
+
+5. Add MNase at **5 × the titrated per-aliquot amount** (× N pooled aliquots):
+
+```{ojs}
+//| echo: false
+lib_u = mnase_u === null ? null : mnase_u * n_pool * 5
+lib_u === null
+  ? md`> **Select the Gate 1 result in Configure experiment.** Units = titrated U × N × 5 = ………… U`
+  : md`> **${fmt(lib_u, 2)} U per sample** (${mnase_u} × ${n_pool} × 5) = **${lib_u >= 10 ? `${fmt(lib_u / 20, 2)} µL of 20 U/µL` : `${fmt(lib_u, 2)} µL of 1 U/µL`}**${lib_u < 0.5 ? " ⚠️ dilute further before pipetting" : ""}`
+```
+
+6. Brief vortex. Incubate **37 °C, 20 min, 1,000 rpm**.
+
+::: {.callout-warning}
+## Critical (MG)
+Keep the incubation time identical across all samples. Stagger starts if needed.
+:::
+
+7. Add **4 µL of 0.5 M EGTA** (≈ 4 mM final). Flick to mix. *(PC; MG relies on the MB2 wash alone)*
+8. Spin **1,750 × g, 5 min, 4 °C**; remove supernatant.
+9. Resuspend in **250 µL MB2**; spin **1,750 × g, 5 min, 4 °C**; remove supernatant.
+
+### Staged end repair [ADAPTED: C1]
+
+::: {.callout-note collapse="true"}
+## What is adapted
+The *staging* is PC's; the *mix composition and enzyme amounts are MG's, unchanged*. PC's absolute amounts cannot be transplanted: 5 × 10⁶ mESC carry ~32.5 µg DNA against ~0.022 µg in 6 × 10⁴ Drosophila nuclei (~1,500×). **Only the order of addition changes.**
+:::
+
+::: {.callout-tip collapse="true"}
+## Fallback (C1)
+Combine everything as MG does (single 60 µL mix) and run 2 h at 25 °C then 2 h at 37 °C.
+:::
+
+10. Resuspend the pellet in **49 µL Mix A** (the MG mix with nucleotides and Klenow withheld):
+
+```{ojs}
+//| echo: false
+mixA_egta = 0.68 * 220 / egta_stock
+mix([
+  ["Nuclease-free water", "—",            10.75 + 0.68 - mixA_egta, "—"],
+  ["T4 DNA Ligase Buffer", "10×",         6,         "1×"],
+  ["ATP",                  "10 mM",       30,        "5 mM (⚠️ P16)"],
+  ["T4 PNK",               "10 U/µL",     1.33,      "13.3 U"],
+  ["BSA (⚠️ P8)",          "50 mg/mL",    0.24,      "200 µg/mL"],
+  ["EGTA",                 `${egta_stock} mM`, mixA_egta, "2.5 mM"]
+], ex, `× ${n_samples} + ${excess_pct}% (µL)`)
+```
+
+*Finals are at 60 µL.* ATP and EGTA run transiently higher (6.1 mM, 3.1 mM) until **step 13** brings the volume to 60 µL; this is intended. <!-- Source says step 12; volume reaches 60 uL at step 13. -->
+
+11. Incubate **15 min, 37 °C**, interval mixing (1 min 1,000 rpm / 3 min still).
+12. Add **1 µL Klenow (5 U/µL)**. Flick. Incubate **15 min more, 37 °C**, interval mixing.
+
+::: {.callout-warning}
+## No dNTPs are present
+Klenow acts here purely as a 3′→5′ exonuclease, resecting overhangs to uniform ends. **Do not discard any supernatant at this step.**
+:::
+
+13. Add **10 µL nucleotide mix** → reaction is now **60 µL**:
+
+```{ojs}
+//| echo: false
+mix([
+  ["Biotin-14-dATP", "1 mM", 2.5, "41.7 µM"],
+  ["Biotin-11-dCTP", "1 mM", 2.5, "41.7 µM"],
+  ["dTTP (⚠️ P11)",  "1 mM", 2.5, "41.7 µM"],
+  ["dGTP (⚠️ P11)",  "1 mM", 2.5, "41.7 µM"]
+], ex5, `× ${n_samples} + 5% ONLY (µL)`)
+```
+
+::: {.callout-warning}
+## Biotin nucleotides: 5% excess only
+Biotin-dNTPs are expensive. Do not apply the standard excess to this mix.
+:::
+
+14. Incubate **2 h at 25 °C**, interval mixing.
+15. Add **1 µL Klenow (5 U/µL)**. Incubate **2 h more at 25 °C**, interval mixing.
+
+```{ojs}
+//| echo: false
+md`> Klenow for the run: **${fmt(2 * ex, 1)} µL** (2 × 1 µL × ${n_samples} + ${excess_pct}%). EDTA for step 16: **${fmt(3.9 * ex, 1)} µL**.`
+```
+
+::: {.callout-note collapse="true"}
+## Why no ATP spike, and why 25 °C throughout
+PC also spikes ATP here; omitted because this mix already carries **5 mM** against PC's 1.67 mM. **The whole labelling runs at 25 °C**, not 25 → 37 °C as in MG: at 37 °C Klenow's exonuclease is more active and can excise newly incorporated biotin.
+:::
+
+::: {.callout-warning}
+## Stop: fallback decision point (P2)
+If using the **MG in-tube ligation fallback, do not add EDTA.** Skip steps 16–17 and go to the fallback box below.
+:::
+
+16. Add **3.9 µL of 0.5 M EDTA** (30 mM final in 61 µL). Flick.
+17. Spin **1,750 × g, 5 min, 4 °C**; remove supernatant. Then wash **twice**: resuspend in **500 µL cold MB3**, spin **1,750 × g, 5 min, 4 °C**, remove supernatant; repeat. *(P7)*
+
+### Proximity ligation set-up [ADAPTED: C2]
+
+Volume and ligase amount are PC's; overnight 16 °C is MG's (E5). **Neither source validates this combination at 5 × 10⁶ mammalian nuclei.**
+
+::: {.callout-tip collapse="true"}
+## Fallback (C2)
+Skip the MB3 washes and add 1.33 µL T4 DNA Ligase directly to the 61 µL reaction, overnight 16 °C (MG as written). **Requires that step 16 EDTA was not added (P2).**
+:::
+
+18. Resuspend in **250 µL ligation mix**:
+
+```{ojs}
+//| echo: false
+mix([
+  ["Nuclease-free water",  "—",          221.25, "—"],
+  ["T4 DNA Ligase Buffer", "10×",        25,     "1×"],
+  ["BSA",                  "20 mg/mL",   1.25,   "100 µg/mL"],
+  ["T4 DNA Ligase",        "2,000 U/µL", 2.5,    "5,000 U"]
+], ex, `× ${n_samples} + ${excess_pct}% (µL)`)
+```
+
+```{ojs}
+//| echo: false
+lig_mode.startsWith("Overnight")
+  ? md`**19.** 🌙 Incubate **overnight at 16 °C** with slow rotation, or 300 rpm in a thermomixer.`
+  : md`**19.** Incubate **2.5 h RT with rotation**, add a further **2.5 µL ligase** per sample (10,000 U total; **${fmt(2.5 * ex, 1)} µL** extra for the run), **2.5 h more**. ⚠️ Makes Day 1 ~11–12 h (E5).`
+```
+
+---
+
+## Day 2: Exonuclease III and reverse crosslinking
+
+::: {.callout-important}
+## Before you begin
+- [ ] Thermomixer to 37 °C (then 65 °C)
+- [ ] **Thaw on ice:** Exonuclease III
+- [ ] **At RT:** 10× NEBuffer 1, Proteinase K, 10% SDS, RNase A, 5 M NaCl
+:::
+
+20. Spin **1,750 × g, 5 min, 4 °C**; remove and discard the ligation supernatant.
+21. Resuspend in **100 µL Exonuclease III mix**:
+
+```{ojs}
+//| echo: false
+mix([
+  ["Nuclease-free water", "—",        85, "—"],
+  ["NEBuffer 1",          "10×",      10, "1×"],
+  ["Exonuclease III",     "100 U/µL", 5,  "500 U"]
+], ex, `× ${n_samples} + ${excess_pct}% (µL)`, 1)
+```
+
+22. Incubate **15 min, 37 °C**, interval mixing (1 min 850–950 rpm / 3 min still).
+23. Add directly to the same tube, at RT, **in order**:
+
+```{ojs}
+//| echo: false
+tbl([
+  ["Proteinase K", "20 mg/mL", 12.5, "2.5 mg/mL",  "1.91 mg/mL"],
+  ["SDS",          "10%",      12.5, "1.25%",      "0.95%"],
+  ["RNase A",      "10 mg/mL", 1,    "0.1 mg/mL",  "0.076 mg/mL"],
+  ["NaCl",         "5 M",      5.2,  "200 mM",     "198 mM"]
+].map(([c, s, v, f, a]) => ({Component: c, Stock: s, "Per sample (µL)": fmt(v), [`Needed × ${n_samples} + ${excess_pct}% (µL)`]: fmt(v * ex), "Final (as written)": f, "Final in 131.2 µL (P6)": a})))
+```
+
+24. 🌙 Incubate **overnight at 65 °C, 1,000 rpm**.
+
+::: {.callout-note collapse="true"}
+## Source agreement
+This formulation is identical in MG, PC and SH, one of the few steps on which all three agree exactly.
+:::
+
+---
+
+## Day 3: Purification → size selection → pulldown → library
+
+::: {.callout-important}
+## Before you begin
+- [ ] Switch to **DNA LoBind** tubes from here on
+- [ ] Cast 1% agarose / 1× TAE, 15-well comb, 1:10,000 Safe DNA Gel Stain
+- [ ] 2× BW and TBW at RT; **fresh 80% ethanol**
+- [ ] AMPure XP to RT ≥ 30 min
+- [ ] Thermomixer to 20 °C (then 65 °C, 37 °C)
+- [ ] **Thaw at RT:** NEBNext Adaptor, Ultra II reagents; keep on ice once thawed
+- [ ] TapeStation tape and reagents to RT
+:::
+
+### DNA purification
+
+25. Purify on Zymo DCC-25, **5 volumes** binding buffer (656 µL for 131.2 µL). Elute **twice with 25 µL** water into the same tube (50 µL total). Add one empty spin after the second wash.
+26. Qubit dsDNA HS on 1 µL. Record: ______ ng/µL.
+
+```{ojs}
+//| echo: false
+dna_ug = cells_lib * 6.5
+md`> ⚠️ **P4.** Expected input ≈ **${fmt(dna_ug, 1)} µg** per sample (6.5 pg/cell) against a 25 µg column → **${Math.ceil(dna_ug / 25)} column(s) per sample**, ${Math.ceil(dna_ug / 25) * n_samples} in total. Keep the combined eluate volume in mind when loading the gel.`
+```
+
+### Gel size selection
+
+*MG: keep at this input.*
+
+27. Mix each sample with loading dye to 1×. Load **across two wells** (~25 µL each) to avoid overloading. *(⚠️ P4: up to ~16 µg per well; more wells recommended)*
+28. Run at **110–120 V** until mono- and dinucleosome bands are **well separated**.
+29. Excise the **dinucleosome band, 200–400 bp**, with a fresh blade.
+
+::: {.callout-warning}
+## Critical (MG)
+Below 200 bp enriches unligated mononucleosomes; above 400 bp collects undigested clusters and multi-way ligations. If separation is poor, **run the gel longer**; do not guess the position. Do not overload: smearing makes the band unresolvable.
+:::
+
+30. Gel-purify. **600 µL binding buffer** suits bands from a 15-well comb; weigh and scale otherwise. Elute twice with **13 µL** water into one tube.
+31. Qubit 1 µL. Record: ______ ng total.
+
+::: {.callout-important}
+## 🚦 GATE 2: cumulative recovery
+- [ ] **0.1–2 µg per 5 × 10⁶ cells** (MG)
+
+This is a checkpoint on loss, not a specification. **Substantially below 0.1 µg means something upstream failed: stop and diagnose rather than spending a library prep.**
+:::
+
+### Streptavidin pulldown
+
+*MG, unchanged.*
+
+```{ojs}
+//| echo: false
+beads_s = bead_vol * n_pool
+tbl([
+  {Reagent: "MyOne T1 beads (40–50 µL per 5 × 10⁶)", "Per sample": `${fmt(beads_s, 0)} µL`,     "Total, no excess": `${fmt(beads_s * n_samples, 0)} µL`},
+  {Reagent: "2× BW (30 µL per 10 µL beads)",   "Per sample": `${fmt(beads_s * 3, 0)} µL`, "Total, no excess": `${fmt(beads_s * 3 * n_samples, 0)} µL`},
+  {Reagent: "Bring DNA to (with water)",       "Per sample": `${fmt(beads_s * 3, 0)} µL`, "Total, no excess": "—"},
+  {Reagent: "TBW, Day 3 washes (3 × 1 mL + 2 × 500 µL + 2 × 500 µL)", "Per sample": "5 mL",   "Total, no excess": `${fmt(5 * n_samples, 0)} mL`},
+  {Reagent: "10 mM Tris-HCl pH 7.5 (2 × 500 µL)", "Per sample": "1 mL", "Total, no excess": `${fmt(n_samples, 0)} mL`}
+])
+```
+
+32. Transfer T1 beads to a tube. Add 1 mL 1× TBW; rotate 2 min RT; brief spin (do not pellet beads); magnet 2 min; discard supernatant. **Repeat twice more** (3 washes total).
+33. Resuspend in **30 µL 2× BW per 10 µL of beads originally taken** (table above).
+34. Bring the DNA sample to the **same volume** with water and combine **1 : 1**.
+35. Rotate **1 h at RT** (overnight at RT is also acceptable).
+36. Magnet; remove supernatant. Resuspend in **500 µL 1× TBW**; rotate 5 min RT; magnet; remove. **Repeat once.**
+37. On the magnet, add **500 µL 10 mM Tris-HCl pH 7.5**; remove.
+38. Off the magnet, resuspend in **50 µL nuclease-free water**.
+
+::: {.callout-note}
+## ⏸ If stopping after step 37
+Leave beads in Tris at 4 °C. Never let them dry.
+:::
+
+### Library preparation on beads
+
+*MG, unchanged.*
+
+39. **End prep:** add to the 50 µL bead suspension (60 µL total). Pipette-mix ≥ 10× with the pipette set to 50 µL.
+
+```{ojs}
+//| echo: false
+mix([
+  ["Ultra II End Prep Reaction Buffer", "kit", 7, "—"],
+  ["Ultra II End Prep Enzyme Mix",      "kit", 3, "—"]
+], ex, `× ${n_samples} + ${excess_pct}% (µL)`, 1)
+```
+
+40. **30 min at 20 °C**, then **30 min at 65 °C**, interval mixing (1 min 1,000 rpm / 3 min still). Return to ice.
+41. **Adaptor dilution:**
+
+```{ojs}
+//| echo: false
+md`> At ${cells_lib} × 10⁶ cells: ${cells_lib <= 10 ? `dilute NEBNext Adaptor **1 : 10** in 10 mM Tris-HCl. Make **${fmt(2.5 * ex, 1)} µL** (${fmt(0.25 * ex, 2)} µL adaptor + ${fmt(2.25 * ex, 2)} µL Tris); scale up if the adaptor volume is below 0.5 µL.` : `use **undiluted** adaptor, **${fmt(2.5 * ex, 1)} µL** (> 1 × 10⁷ cells).`}`
+```
+
+::: {.callout-warning}
+## Critical (MG)
+Dilution reduces adaptor carry-over at lower cell numbers. Above 1 × 10⁷ cells, or for RCMC, use undiluted adaptor: it raises library complexity.
+:::
+
+42. **Adaptor ligation:** add **in this order** (93.5 µL total). Mix ≥ 10× with the pipette set to 80 µL, ensuring beads are fully suspended.
+
+```{ojs}
+//| echo: false
+tbl([
+  ["1", cells_lib <= 10 ? "Diluted adaptor (1:10)" : "Undiluted adaptor", 2.5],
+  ["2", "Ultra II Ligation Master Mix (pipette-mix first)", 30],
+  ["3", "Ligation Enhancer", 1]
+].map(([o, c, v]) => ({Order: o, Component: c, "Per sample (µL)": fmt(v), [`Needed × ${n_samples} + ${excess_pct}% (µL)`]: fmt(v * ex)})))
+```
+
+43. **15 min at 20 °C**, interval mixing.
+44. Add **3 µL USER enzyme**; mix by pipetting. **15 min at 37 °C**, interval mixing.
+45. Brief spin; add **500 µL 1× TBW**; rotate 3 min RT at 10 rpm; brief spin; magnet; discard supernatant. **Repeat once.**
+46. On the magnet, wash with **500 µL 10 mM Tris-HCl pH 7.5**; remove.
+47. Resuspend beads in **17 µL** Zymo elution buffer.
+
+### Test PCR
+
+*MG, unchanged (see E2, E3).*
+
+48. Set up **two** 10 µL test PCRs per sample, one at **11 cycles**, one at **13 cycles**:
+
+```{ojs}
+//| echo: false
+// Indexes and beads are sample-specific: only water + Q5 go in the master mix.
+tbl([
+  ["Nuclease-free water", 2, true],
+  ["NEBNext Ultra II Q5 Master Mix", 5, true],
+  ["Index oligo (i7)", 1, false],
+  ["Index oligo (i5)", 1, false],
+  ["Bead sample (mix well first)", 1, false],
+  ["Total", 10, null]
+].map(([c, v, m]) => ({Component: c, "Per reaction (µL)": fmt(v), [`Master mix, ${2 * n_samples} rxns + ${excess_pct}% (µL)`]: m === null ? "" : m ? fmt(v * 2 * ex) : "add individually"})))
+```
+
+::: {.callout-warning}
+## Critical (MG)
+Each well of the 96-UDI plate holds only **10 µL total** of i5 + i7 (premixed wells: add 2 µL of the pair, P9). **Use different indexes for the test PCRs than for the main PCR.** Pierce the seal with a syringe needle, pipette up and down, withdraw, and re-seal with tape. Multiple 5 × 10⁶ aliquots of the same condition may be pooled and tested once.
+:::
+
+49. Cycle: **98 °C 30 s**; then [**98 °C 10 s / 65 °C 1 min 15 s**] × 11 or 13; **65 °C 5 min**; 4 °C hold.
+50. Run both on 1% agarose / 1× TAE beside **5 µL Quick-Load 1 kb Plus ladder** per lane. Beads may be loaded directly. Image and quantify the **500 bp ladder band (= 62 ng)** against the library signal.
+51. Compute cycles for the main PCR:
+
+```{ojs}
+//| echo: false
+viewof m_test   = Inputs.number({label: "Mass from test PCR, whole 10 µL reaction (ng); 0 = not yet measured", value: 0, min: 0, step: 0.1})
+viewof c_test   = Inputs.radio([11, 13], {label: "Test PCR cycles", value: 11})
+viewof m_target = Inputs.number({label: "Target mass (ng): 50–500 genome-wide, 500–1,000 RCMC", value: 500, min: 50, max: 1000, step: 50})
+viewof v_total  = Inputs.number({label: "Bead volume remaining (µL)", value: 15, min: 1, max: 17, step: 0.5})
+viewof plus_one = Inputs.toggle({label: "Add one optional cycle", value: false})
+```
+
+```{ojs}
+//| echo: false
+c_base = m_test > 0 ? Math.ceil(Math.log2(m_target * 2 ** c_test / (m_test * v_total))) : NaN
+c_main = Number.isFinite(c_base) ? Math.max(c_base, 1) + (plus_one ? 1 : 0) : NaN
+Number.isFinite(c_main)
+  ? md`> **c_main = ${c_main} cycles**${plus_one ? " (includes the optional +1)" : ""}. ${c_main > 14 ? "⚠️ **> 14 cycles: too little material.** Pool aliquots; check Gate 2." : c_main >= 13 ? "⚠️ Expect duplication above ~12–13 cycles." : c_base < 4 ? "⚠️ Unusually low: check the gel quantification." : ""}`
+  : md`> **c_main = …………** (enter the test PCR mass)`
+```
+
+::: {.callout-important}
+## 🚦 GATE 3: test PCR
+- [ ] Band at the characteristic Micro-C size (**~450 bp**); a faint ~130 bp adaptor-dimer band is expected
+- [ ] Target **50–500 ng** for genome-wide Micro-C (500 ng – 1 µg if feeding RCMC)
+- [ ] c_main recorded: ______
+
+**Round up, and optionally add one cycle: over-amplifying slightly is safer than under-amplifying.** Above ~12–13 cycles expect duplication.
+:::
+
+::: {.callout-note}
+## ⏸ Pause point
+Adaptor-ligated beads: 4 °C up to one week, or −20 °C. Avoid freeze-thaw.
+:::
+
+---
+
+## Day 4: Index PCR, cleanup, QC
+
+::: {.callout-important}
+## Before you begin
+- [ ] AMPure XP to RT ≥ 30 min
+- [ ] **Fresh 80% ethanol**
+- [ ] Index oligos on ice
+- [ ] TapeStation reagents to RT
+:::
+
+52. Assemble the main PCR **on ice**:
+
+```{ojs}
+//| echo: false
+tbl([
+  ["NEBNext Ultra II Q5 Master Mix", 25, true],
+  ["Index oligo (i7)", 5, false],
+  ["Index oligo (i5)", 5, false],
+  ["Bead sample (mix well first)", 15, false],
+  ["Total", 50, null]
+].map(([c, v, m]) => ({Component: c, "Per reaction (µL)": fmt(v), [`For ${n_samples} rxns + ${excess_pct}% (µL)`]: m === null ? "" : m ? fmt(v * ex) : "add individually"})))
+```
+
+::: {.callout-warning}
+## Critical: indexes
+Libraries pooled for sequencing must differ in at least one of i5 / i7. One 96-UDI well = exactly one 50 µL reaction (premixed wells: add the 10 µL pair, P9).
+:::
+
+```{ojs}
+//| echo: false
+md`**53.** Mix ≥ 10× with the pipette set to 40 µL. Run at **c_main = ${Number.isFinite(c_main) ? c_main : "…………"}** from Gate 3, same program as step 49.`
+```
+
+54. Transfer to a fresh 1.5 mL tube; magnet; **move the supernatant (the library) to a new tube**. Keep the beads at 4 °C; template remains attached.
+55. Add **45 µL AMPure XP (0.9× of 50 µL)**; mix by pipetting ≥ 10×; **5 min at RT**.
+56. Magnet **5 min**. Remove supernatant; **retain it** until QC confirms a library.
+57. Without letting beads dry and **without removing from the magnet**, add 200 µL fresh 80% ethanol; remove. **Repeat once.**
+58. Brief spin, re-magnet, remove residual ethanol with a P10.
+59. **Air dry ≤ 5 min, lid open.** Beads should remain **dark and glossy**.
+
+::: {.callout-warning}
+## Critical: drying
+Residual ethanol lowers recovery; so does over-drying. Pale, cracked beads are over-dried. Stagger cleanups rather than letting tubes sit.
+:::
+
+60. Off the magnet, elute in **33 µL** nuclease-free water or 10 mM Tris-HCl pH 8. **≥ 2 min at RT.**
+61. Magnet 5 min (or until clear); transfer **30 µL** to a new tube, avoiding beads.
+62. **Second cleanup** (MG, recommended for genome-wide): add **27 µL** AMPure to the 30 µL eluate (0.9×); repeat steps 55–61, eluting again in 33 µL and transferring 30 µL.
+
+```{ojs}
+//| echo: false
+md`> AMPure for the run: **${fmt(72 * ex, 0)} µL** (45 + 27 µL per sample + ${excess_pct}%). 80% ethanol: **${fmt(0.8 * ex, 1)} mL**.`
+```
+
+::: {.callout-warning}
+## Critical (MG)
+The second cleanup removes residual adaptor and primer dimer that would otherwise occupy sequencing capacity. Skip it only if proceeding to RCMC capture.
+:::
+
+63. **QC:** Qubit dsDNA HS and TapeStation / Bioanalyzer.
+
+::: {.callout-note}
+## ⏸ Pause point
+Libraries: 4 °C overnight or −20 °C long term. Avoid repeated freeze-thaw.
+:::
+
+---
+
+## QC log
+
+| Gate | Stage | Expected | Observed | Pass | Source |
+|---|---|---|---|---|---|
+| 1 | Titration gel | Strong mono, visible di, faint tri; nothing above tri | | | MG |
+| 2 | Post size selection | 0.1–2 µg per 5 × 10⁶ cells | | | MG |
+| 3 | Test PCR | ~450 bp band; 50–500 ng target; ≤ ~12–13 cycles | | | MG / PC |
+| 4 | Final library | Qubit + TapeStation; peak ~450 bp | | | MG |
+| 5 | **Shallow sequencing** | **> 80% of contacts in cis** (pairtools) | | | PC |
+
+::: {.callout-important}
+## 🚦 GATE 5 is the one that matters
+- [ ] **> 80% cis**
+
+PC report that shallow sequencing was **not** useful for predicting duplication rate or complexity, but that the cis fraction is reliable: **~95%** in Drosophila embryos; SH report **96.1%** at 1 × 10⁵ mammalian cells.
+
+**A first mESC library below 80% cis is a failed library, not a thin one.** Do not deep-sequence it, and do not proceed to scarce material until one clears this gate. Then benchmark against a published mESC Micro-C dataset; that positive control is what makes any later failure interpretable.
+:::
+
+---
+
+## Troubleshooting
+
+| Observation | Likely cause | First thing to change |
+|---|---|---|
+| Gate 1: over-digested, no di/tri | MNase lot more active than assumed | Drop to the next lower ladder point. **Re-titrate for every new MNase lot**: PC note batch-to-batch variability, while fixation batch had no effect |
+| Gate 1: high-MW smear, no mono | Under-digestion, or nuclei inaccessible | Raise MNase; confirm the 20 min on ice in MB1 was not shortened |
+| Gate 1: > 70% mononucleosome | Cell loss during crosslinking washes, or miscounting | Check the Day 0 step 14 recount; use gentler spins |
+| Gate 2: yield ≪ 0.1 µg | Loss at digestion, or end repair/ligation failed | Count nuclei before and after the Day 1 nuclei steps to localise the loss |
+| Gate 3: no band, only ~130 bp dimer | Ligation or biotin incorporation failed | Revert C2 to the MG in-tube ligation; if still failing, revert C1 to the one-pot mix |
+| Gate 3: needs > 14 cycles | Too little material on beads | Pool aliquots; check Gate 2 |
+| Gate 5: cis < 80% | Inter-molecular ligation: over-digestion or too dilute *(⚠️ P13)* | Lower MNase. The **250 µL ligation volume (C2)** is the first adapted parameter to revisit |
+| High duplication at depth | Low complexity | Lower PCR cycles; pool more aliquots; do not re-sequence the same library deeper |
+
+---
+
+## Appendix A: ConA low-input module
+
+*Pilot separately; NOT part of the main run.*
+
+**Why separate (E4).** PC use **10 µL** ConA slurry for ~6 × 10⁴ nuclei. Linear scaling to 5 × 10⁶ gives ~830 µL, so capacity at high input is unknown, and the spins ConA replaces are affordable anyway. **Pilot at 1 × 10⁵ mESC**, within ~2× of PC's validated range and matching SH's published mammalian floor.
+
+**Additional materials:** BioMag Plus Concanavalin A **BP531** (PC); 1 M MnCl₂ Alfa Aesar **J63150** (PC), *not* the MgCl₂ used in MB buffers; 1 M spermidine; 1 M KCl; 1 M CaCl₂; 0.5 M HEPES-KOH pH 8 Alfa Aesar **J63002.AE** (PC).
+
+| 10× ConA Binding Buffer (4 mL, fresh) | Amount | Final (10×) |
+|---|---|---|
+| 0.5 M HEPES-KOH pH 8 | 1.6 mL | 200 mM |
+| 1 M KCl | 400 µL | 100 mM |
+| 1 M CaCl₂ | 40 µL | 10 mM |
+| 1 M MnCl₂ | 40 µL | 10 mM |
+| 1 M spermidine | 20 µL | 5 mM |
+| H₂O | 1.9 mL | — |
+
+**1× ConA Binding Buffer** (10 mL, fresh): 1 mL 10× + 1 protease-inhibitor tablet + 9 mL H₂O. Pre-dissolve the tablet in water with rotation **before** adding the 10×; it is slow.
+
+**Bead preparation (per sample):** withdraw **10 µL slurry per sample** into a 2 mL tube; add 1.5 mL 1× Binding Buffer, invert, pulse spin; magnet 30 s – 2 min; remove liquid; **repeat once**; resuspend in 1× Binding Buffer at 10 µL per sample.
+
+**Insertion point.** Replace **Day 1 step 4** with:
+
+1. Resuspend nuclei in **900 µL MB1**.
+2. Add **100 µL 10× Binding Buffer**.
+3. Add **10 µL washed ConA slurry**.
+4. **Rotate 10 min at RT.**
+5. Magnet; remove liquid; wash once with **500 µL cold MB1** on the magnet; remove.
+6. Resuspend in **500 µL cold MB1**; place on ice; proceed to MNase digestion.
+
+Then every subsequent pelleting step becomes a magnet step: step 9 becomes **3 × 500 µL MB2 washes on the magnet**; step 17 becomes **2 × 500 µL MB3 on the magnet**; step 20 becomes magnet-and-discard. Before step 25, magnet the beads out and carry the supernatant to the Zymo column (Proteinase K has destroyed the glycoproteins anchoring the nuclei, so the DNA is free). *PC's own route is PCIa + ethanol/GlycoBlue precipitation with beads present; use that if the column clogs.*
+
+::: {.callout-warning}
+## Handling rules (PC): not optional
+- **Never vortex** while nuclei are bound to ConA beads. Mix by flicking.
+- Minimise pipette mixing from bead binding onward.
+- **Do not use pre-lubricated tubes**; ConA beads adhere to them. Protein LoBind only.
+:::
+
+::: {.callout-important}
+## Pilot first
+- [ ] Bind 1 × 10⁵ fixed nuclei to 10 µL beads
+- [ ] **Count nuclei remaining in the binding supernatant**
+
+Unbound fraction tells you whether capacity is sufficient and whether to scale beads or reduce nuclei per tube. One afternoon; no sequencing committed.
+:::
+
+::: {.callout-warning}
+## Re-titrate MNase on beads
+If using ConA, repeat the titration **on bead-bound nuclei**; digestion kinetics on beads are not assumed to match free nuclei. PC run their digestion test post-binding for this reason. *(Their 64-step titration protocol was not in the PDF supplied; the MG ladder stands in.)*
+:::
+
+---
+
+## Record sheet
+
+| Field | Value |
+|---|---|
+| Operator / date | |
+| Cell line, passage | |
+| Cells counted pre-crosslink | |
+| Cells counted post-crosslink (% recovery) | |
+| MNase lot / stock conc. | |
+| Titration ladder used | |
+| **Gate 1** chosen MNase (U per 100 µL) | |
+| MNase used in library (× 5 × N) | |
+| Digestion time / temp | |
+| End repair: fallback used? (Y/N) | |
+| Ligation: overnight 16 °C or PC 5 h RT? | |
+| Qubit post-Zymo (ng/µL) | |
+| **Gate 2** post-size-selection total (ng) | |
+| T1 bead volume used | |
+| **Gate 3** test PCR 11 cyc / 13 cyc (ng) | |
+| c_main used | |
+| Final library (ng/µL; TapeStation peak) | |
+| **Gate 5** cis fraction (%) | |
+| P1–P17 resolutions | |
+| Deviations from this document | |
+
+---
+
+## Provenance
+
+| Section | Source | Status |
+|---|---|---|
+| Day 0 crosslinking | MG | Transcribed; DSG volumes scaled to cell number (P1) |
+| MNase titration ladder and workflow | MG | Transcribed; **EGTA stock corrected (E1)** |
+| EGTA stop after main digest | PC | Transcribed (MG relies on the MB2 wash) |
+| Staged end repair | PC architecture + MG amounts | **ADAPTED**: order of addition only |
+| ATP spike omitted | — | **ADAPTED**: MG mix already 5 mM ATP vs PC 1.67 mM |
+| 25 °C throughout labelling | PC | Transcribed (MG uses 25 → 37 °C) |
+| EDTA stop 3.9 µL | PC concentration | **ADAPTED**: 30 mM recomputed for 61 µL |
+| MB3 buffer and washes | PC | Transcribed |
+| Ligation 250 µL / 5,000 U | PC volume + MG timing | **ADAPTED**: not validated at this input |
+| ExoIII, reverse crosslinking | MG / PC / SH identical | Transcribed; finals recomputed (P6) |
+| Zymo purification, gel size selection | MG | Transcribed |
+| T1 pulldown, NEBNext on beads | MG | Transcribed |
+| Test PCR, formula, index PCR, AMPure | MG | Transcribed |
+| Gate 5 cis criterion | PC | Transcribed |
+| Appendix A ConA module | PC | Transcribed; insertion point and post-PK bead removal **ADAPTED** |
+
+**Nothing in this document is a validated result.** Record actual values at every gate on first execution and reissue as v0.3.
+
+---
+
+## References
+
+Citations as given in the source document; not independently checked. <!-- TODO: confirm full citations with JP -->
+
+- MG lab. *Micro-C SOP* (internal).
+- Maziak/Vaquerizas Lab. *Pico-C.* protocols.io ID 343181. <!-- TODO: confirm author and DOI with JP -->
+- Shan et al. 2026. doi:[10.1093/biomethods/bpag019](https://doi.org/10.1093/biomethods/bpag019).
+- Goel et al. 2023. *Nat Genet* 55:1048–1056.
+- In situ Hi-C v4 (reagent sourcing only).

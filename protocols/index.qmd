@@ -9,6 +9,7 @@ Interactive protocol calculators — set your sample count and volumes scale aut
 | Protocol | Type | Source |
 |----------|------|--------|
 | [In situ Hi-C](hic-protocol.qmd) | Chromatin conformation | Rao et al. 2014 |
+| [Micro-C, genome-wide mESC (draft v0.2, not yet run)](microc-mesc-protocol.qmd) | Chromatin conformation | MG lab SOP; Pico-C; Shan et al. 2026 |
 | [CUT&RUN](cnr-protocol.qmd) | Chromatin profiling | Skene et al. 2018 |
 | [CitraPrep nuclei isolation](citraprep-protocol.qmd) | Single-nucleus prep (gradient) | Source not specified |
 | [SeaPrep nuclei isolation](seaprep-protocol.qmd) | Single-nucleus prep (gradient-free, soft tissue) | Source not specified |
