@@ -6,6 +6,32 @@ date: today
 
 <button onclick="window.print()" style="float:right;margin-bottom:1rem">🖨 Print / Save as PDF</button>
 
+```{=html}
+<div id="calc-loading" role="status" class="alert alert-warning" style="clear:both">
+  <strong>Calculators are loading.</strong> Blank inputs, tables and some steps fill in when they are ready. Do not print yet.
+</div>
+<script>
+(() => {
+  const box = document.getElementById("calc-loading");
+  const t0 = Date.now();
+  const timer = setInterval(() => {
+    if (document.readyState === "loading") return;
+    const cells = [...document.querySelectorAll('main [id^="ojs-cell-"]')];
+    const ready = cells.length > 0
+      && cells.every(c => c.childElementCount > 0)
+      && !document.querySelector("main .observablehq--running");
+    if (ready) {
+      box.remove();
+      clearInterval(timer);
+    } else if (Date.now() - t0 > 45000) {
+      box.className = "alert alert-danger";
+      box.innerHTML = "<strong>Calculators have not finished loading.</strong> Check your connection and reload. Do not use this page at the bench until this message is gone.";
+    }
+  }, 300);
+})();
+</script>
+```
+
 ::: {.callout-warning}
 ## Status: never run
 This document has never been executed; its first execution *is* the experiment that tests it. Steps marked **[ADAPTED]** are not transcribed from any source, and each carries its fallback. Fill in the record sheet on first execution and reissue as v0.3.
@@ -15,7 +41,7 @@ This document has never been executed; its first execution *is* the experiment t
 ## Overview
 
 | | |
-|---|---|
+|---------------|-------------------------------------------------------------------------------------|
 | **Sources** | MG lab Micro-C SOP (**MG**); Pico-C, protocols.io 343181, Maziak/Vaquerizas Lab (**PC**); Shan et al. 2026 (**SH**); in situ Hi-C v4 (**HiC**, reagent sourcing only) |
 | **Input** | 5 × 10⁶ mESC per aliquot |
 | **Prepare** | ≥ 6 aliquots: 1 titration, 2 library, 3 spare |
@@ -30,7 +56,7 @@ This document has never been executed; its first execution *is* the experiment t
 ### Errata found by the source document
 
 | # | Where | Problem | Resolution |
-|---|---|---|---|
+|-----|---------------|------------------------------------------|--------------------------------------|
 | **E1** | MG SOP, MNase titration | "Add 1.8 µL of EGTA 22 mM (Cf 4 mM)" gives **0.39 mM** in 100 µL. The same SOP lists its stock as **220 mM** elsewhere. | **Stock is 220 mM; "22 mM" is a typo.** 1.8 µL of 220 mM = 3.89 mM ✓. **Check your labelled tube.** |
 | **E2** | v0.1, parallel final PCRs | Four 50 µL PCRs need 40 µL index oligo; each 96-UDI well holds **10 µL total (i5 + i7)**, enough for one. | **Parallel PCRs removed.** Not needed at 5 × 10⁶. |
 | **E3** | v0.1, PCR chemistry | Mixed PC's primers (universal + index, KAPA HiFi, 60 °C) with MG's NEBNext adaptor and UDI pairs. **Incompatible.** | **Reverted to MG** (Ultra II Q5, UDI pairs, 65 °C). |
@@ -42,7 +68,7 @@ This document has never been executed; its first execution *is* the experiment t
 Found while building this page. **Source volumes have not been changed**; each point is marked again at the step it affects. *Calc* = follows from the protocol's own numbers. *Product* = depends on a product specification; confirm on the insert.
 
 | # | Step | Problem | Suggested action | Basis |
-|---|---|---|---|---|
+|-----|--------------|-----------------------------------------|-------------------------------|---------|
 | **P1** | Day 0, step 5 | The DSG recipe makes **15 mL**, but 1 mL per 10⁶ cells × 6 aliquots of 5 × 10⁶ needs **≥ 30 mL**. Following it literally under-crosslinks half the cells. | Use the scaled volumes on this page. | Calc |
 | **P2** | Ligation fallback | "Add ligase directly to the 61 µL reaction" only works if the **step 16 EDTA is not added**. 30 mM EDTA exceeds the ~10 mM Mg²⁺ in the buffer and would stop the ligase. | Decide on the fallback **before step 16**; skip step 16 and the step 17 spin and washes. | Calc |
 | **P3** | 100× protease inhibitor | cOmplete ULTRA **Mini** is one tablet per **10 mL**, so a tablet in 500 µL is ~**20×**, not 100×. MB1 would carry ~0.2×. | Confirm the tablet. If Mini, use 1 tablet per 10 mL MB1 (500 µL of this stock). | Product |
@@ -64,7 +90,7 @@ Found while building this page. **Source volumes have not been changed**; each p
 ### What this build changes, and why
 
 | # | Change | From | Rationale |
-|---|---|---|---|
+|-----|----------------------------|------------|-------------------------------------------------------|
 | **C1** | End repair staged in three additions rather than one pot | PC | MNase leaves 5′-OH / 3′-phosphate ends. T4 PNK acts alone first; Klenow then acts as a pure 3′→5′ exonuclease with no dNTPs; only then are biotin-dNTPs added for fill-in. In one pot, Klenow's exonuclease and polymerase activities compete from t = 0. |
 | **C2** | Ligation as a separate 250 µL reaction after two MB3 washes | PC | Removes free biotin-dNTPs before ligation; dilutes ~4× relative to MG's 60 µL. |
 
@@ -185,7 +211,7 @@ Catalogue numbers are given **only where a source supplies one**. Entries marked
 ## Enzymes
 
 | Reagent | Supplier / cat. no. | Source | Used in |
-|---|---|---|---|
+|--------------------------------|----------------------------|---------------|-------------------------|
 | Micrococcal nuclease (MNase), 300 U/µL working stock | Worthington **LS004798** | PC | Titration, Day 1 |
 | | *alt.* NEB **M0247S** (⚠️ P10) | SH | |
 | T4 Polynucleotide Kinase, 10 U/µL | NEB **M0201** | PC, HiC | Mix A |
@@ -202,7 +228,7 @@ Catalogue numbers are given **only where a source supplies one**. Entries marked
 ## Nucleotides and buffer stocks
 
 | Reagent | Supplier / cat. no. | Source |
-|---|---|---|
+|---------------------------------------------|-------------------------------------|------------------|
 | Biotin-14-dATP, 1 mM | Jena Bioscience **NU-835-BIO14** | PC |
 | Biotin-11-dCTP, 1 mM | Jena Bioscience **NU-809-BIOX** | PC |
 | dTTP, dGTP (⚠️ P11) | Fisher **18-253-018** / **18-253-011** | HiC |
@@ -221,7 +247,7 @@ Catalogue numbers are given **only where a source supplies one**. Entries marked
 ## Crosslinking
 
 | Reagent | Supplier / cat. no. | Source |
-|---|---|---|
+|---------------------------------------------|-------------------------------------|------------------|
 | Disuccinimidyl glutarate (DSG) | Thermo **A35392** | Dovetail-derived SOP |
 | DMSO, anhydrous | Fisher **BP231-100** | Dovetail-derived SOP |
 | Formaldehyde 16%, methanol-free ampules | Fisher **28908** | HiC |
@@ -234,7 +260,7 @@ Catalogue numbers are given **only where a source supplies one**. Entries marked
 ## Capture, cleanup, QC
 
 | Reagent | Supplier / cat. no. | Source |
-|---|---|---|
+|---------------------------------------------|-------------------------------------|------------------|
 | Dynabeads MyOne Streptavidin **T1** | Invitrogen **65601** (also Life Tech **65602**) | PC, HiC |
 | AMPure XP beads | Beckman Coulter **A63882** (also **A63881**) | PC, HiC |
 | Zymo DNA Clean & Concentrator-25 (⚠️ P4) | Zymo *(cat. no. not specified; DCC-5 is D4013)* | MG |
@@ -361,7 +387,7 @@ Confirm the concentration printed on the EGTA stock. The titration arithmetic on
 ## Timeline
 
 | Day | Activity | Hands-on | Ends with |
-|---|---|---|---|
+|--------|------------------------------------------------|----------------|----------------------------|
 | **−1** | Plate cells | 0.5 h | — |
 | **0** | Crosslink, aliquot, snap-freeze | 3 h | ⏸ **PAUSE: −80 °C, long term** |
 | **T** | MNase titration (own day, before any library) | 4 h + overnight | ⏸ **PAUSE: −80 °C** |
@@ -979,7 +1005,7 @@ Libraries: 4 °C overnight or −20 °C long term. Avoid repeated freeze-thaw.
 ## QC log
 
 | Gate | Stage | Expected | Observed | Pass | Source |
-|---|---|---|---|---|---|
+|------|----------------|--------------------------------------|------------------|--------|--------------|
 | 1 | Titration gel | Strong mono, visible di, faint tri; nothing above tri | | | MG |
 | 2 | Post size selection | 0.1–2 µg per 5 × 10⁶ cells | | | MG |
 | 3 | Test PCR | ~450 bp band; 50–500 ng target; ≤ ~12–13 cycles | | | MG / PC |
@@ -1000,7 +1026,7 @@ PC report that shallow sequencing was **not** useful for predicting duplication 
 ## Troubleshooting
 
 | Observation | Likely cause | First thing to change |
-|---|---|---|
+|-------------------------|-----------------------------------|----------------------------------------|
 | Gate 1: over-digested, no di/tri | MNase lot more active than assumed | Drop to the next lower ladder point. **Re-titrate for every new MNase lot**: PC note batch-to-batch variability, while fixation batch had no effect |
 | Gate 1: high-MW smear, no mono | Under-digestion, or nuclei inaccessible | Raise MNase; confirm the 20 min on ice in MB1 was not shortened |
 | Gate 1: > 70% mononucleosome | Cell loss during crosslinking washes, or miscounting | Check the Day 0 step 14 recount; use gentler spins |
@@ -1069,7 +1095,7 @@ If using ConA, repeat the titration **on bead-bound nuclei**; digestion kinetics
 ## Record sheet
 
 | Field | Value |
-|---|---|
+|----------------------------------------|------------------------------------------------------------|
 | Operator / date | |
 | Cell line, passage | |
 | Cells counted pre-crosslink | |
@@ -1096,7 +1122,7 @@ If using ConA, repeat the titration **on bead-bound nuclei**; digestion kinetics
 ## Provenance
 
 | Section | Source | Status |
-|---|---|---|
+|------------------------------|-------------------------|---------------------------------------------|
 | Day 0 crosslinking | MG | Transcribed; DSG volumes scaled to cell number (P1) |
 | MNase titration ladder and workflow | MG | Transcribed; **EGTA stock corrected (E1)** |
 | EGTA stop after main digest | PC | Transcribed (MG relies on the MB2 wash) |
