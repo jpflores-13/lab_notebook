@@ -7,6 +7,16 @@ date: today
 <button onclick="window.print()" style="float:right;margin-bottom:1rem">🖨 Print / Save as PDF</button>
 
 ```{=html}
+<style>
+/* Bench printout: collapsed boxes hold reagents and fallbacks, so print them open. */
+@media print {
+  .callout-collapse.collapse { display: block !important; height: auto !important; }
+  .callout-btn-toggle { display: none !important; }
+  .callout:has(.callout-collapse) { break-inside: auto; }
+  .callout-header { break-after: avoid; }
+  .callout tr { break-inside: avoid; }
+}
+</style>
 <div id="calc-loading" role="status" class="alert alert-warning" style="clear:both">
   <strong>Calculators are loading.</strong> Blank inputs, tables and some steps fill in when they are ready. Do not print yet.
 </div>
